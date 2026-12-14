@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowLeft, ExternalLink, ClipboardList, HelpCircle } from 'lucide-react'
 import { GUIDES, getGuide } from '../data/guides'
 import { GuideVisual } from '../components/Visuals'
@@ -32,10 +31,10 @@ export function GuideIndex() {
 export function GuideDetail() {
   const { id } = useParams()
   const g = getGuide(id)
-  const [i, setI] = useState(() => {
-    const n = Number(new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('step'))
-    return n >= 1 && n <= 5 ? n - 1 : 0
-  })
+  const [sp, setSp] = useSearchParams()
+  const n = Number(sp.get('step'))
+  const i = n >= 1 && n <= 5 ? n - 1 : 0
+  const setI = (k: number) => setSp({ step: String(k + 1) }, { replace: true })
   const t = useTarget(1)
   usePageTitle(g ? g.title : 'Guide not found')
   if (!g) return <div className="wrap section"><div className="page-head"><h1 className="display">Guide not found</h1><Link className="btn" to="/guides">See all guides</Link></div></div>

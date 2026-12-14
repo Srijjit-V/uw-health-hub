@@ -25,7 +25,7 @@ export function SearchBar({ initial = '', id = 'term-search', label = 'Search a 
       <label htmlFor={id} className="sr-only">{label}</label>
       <div className="searchrow">
         <Search size={22} aria-hidden="true" />
-        <input id={id} type="search" autoComplete="off" placeholder="Search a medical term..." value={q}
+        <input id={id} name="q" type="search" autoComplete="off" spellCheck={false} placeholder="Search a medical term..." value={q}
           role="combobox" aria-expanded={hits.length > 0} aria-controls={id + '-list'} aria-autocomplete="list"
           aria-activedescendant={sel >= 0 ? `${id}-o${sel}` : undefined}
           onChange={(e) => { setQ(e.target.value); setSel(-1); setTouched(true) }}

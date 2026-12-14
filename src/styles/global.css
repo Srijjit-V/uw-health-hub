@@ -1,9 +1,10 @@
 @import './tokens.css';
 
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+a,button,input,label{touch-action:manipulation}
 body{margin:0;background:var(--page);color:var(--text-muted);font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{font-family:var(--font-head);color:var(--purple);font-weight:700;margin:0;line-height:1.1;letter-spacing:-0.02em}
+h1,h2,h3,h4{text-wrap:balance;font-family:var(--font-head);color:var(--purple);font-weight:700;margin:0;line-height:1.1;letter-spacing:-0.02em}
 p{margin:0}
 a{color:var(--purple)}
 img,svg{max-width:100%}
@@ -107,7 +108,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 /* ---------- drawer ---------- */
 .scrim{position:fixed;inset:0;background:rgba(36,0,82,.45);z-index:50;animation:scrim .2s ease both}
 @keyframes scrim{from{opacity:0}to{opacity:1}}
-.drawer{position:fixed;inset:0 auto 0 0;width:min(360px,88vw);background:var(--white);z-index:51;display:flex;flex-direction:column;padding:var(--s-5);gap:var(--s-2);box-shadow:8px 0 32px rgba(36,0,82,.25);animation:slide .25s ease both;overflow:auto}
+.drawer{overscroll-behavior:contain;position:fixed;inset:0 auto 0 0;width:min(360px,88vw);background:var(--white);z-index:51;display:flex;flex-direction:column;padding:var(--s-5);gap:var(--s-2);box-shadow:8px 0 32px rgba(36,0,82,.25);animation:slide .25s ease both;overflow:auto}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:none}}
 .drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-3)}
 .drawer-top span{font-family:var(--font-head);font-weight:700;font-size:1.5rem;color:var(--purple)}
@@ -172,7 +173,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .az button[aria-pressed=true]{background:var(--purple);color:var(--white);border-color:var(--purple)}
 .az button:disabled{color:#6f657c;background:transparent;border-color:transparent;cursor:default;text-decoration:line-through;text-decoration-thickness:1px}
 .az .all{width:auto;padding:0 16px}
-.count{font-weight:600;color:var(--purple)}
+.count{font-variant-numeric:tabular-nums;font-weight:600;color:var(--purple)}
 .terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:var(--s-5)}
 .term{display:flex;flex-direction:column;gap:var(--s-3);position:relative;scroll-margin-top:24px}
 .term header{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s-3);flex-wrap:wrap}

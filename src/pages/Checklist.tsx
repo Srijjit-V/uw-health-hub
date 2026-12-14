@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { UserRound, ExternalLink, Info, Lock, ArrowRight } from 'lucide-react'
 import { CHECKLISTS, type StudentType } from '../data/checklist'
 import { Callout, useTarget } from '../demo/Demo'
@@ -8,11 +8,15 @@ import { usePageTitle } from '../lib/usePageTitle'
 
 export default function Checklist() {
   usePageTitle('Document checklist')
-  const [type, setType] = useState<StudentType>(() => load<StudentType>('uwhh-type', 'transfer'))
+  const [sp, setSp] = useSearchParams()
+  const q = sp.get('type')
+  const [stored, setStored] = useState<StudentType>(() => load<StudentType>('uwhh-type', 'transfer'))
+  const type: StudentType = q === 'international' || q === 'transfer' ? q : stored
+  const setType = (t: StudentType) => { setStored(t); setSp({ type: t }, { replace: true }) }
   const [done, setDone] = useState<Record<string, boolean>>(() => load('uwhh-checks', {}))
   const t1 = useTarget(1), t2 = useTarget(2)
   useEffect(() => save('uwhh-checks', done), [done])
-  useEffect(() => save('uwhh-type', type), [type])
+  useEffect(() => save('uwhh-type', stored), [stored])
   const list = CHECKLISTS[type]
   const n = list.filter((x) => done[`${type}:${x.id}`]).length
   return (

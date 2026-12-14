@@ -22,7 +22,7 @@ export function OnboardingLayout({ step, children, back, next }: { step: 1 | 2 |
     <div className="ob page-anim">
       <header className="site-header">
         <div className="wrap">
-          <span className="brand">UW Health Hub</span>
+          <span className="brand" translate="no">UW Health Hub</span>
           <div className="header-right"><strong>University of Washington</strong><span className="sep" aria-hidden="true" /><span className="hide-sm">Student onboarding</span></div>
         </div>
       </header>
@@ -116,7 +116,7 @@ export function HubLayout() {
       <header className="site-header">
         <div className="wrap">
           <button className="menu-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={open}><Menu size={22} /></button>
-          <Link to="/" className="brand">UW Health Hub</Link>
+          <Link to="/" className="brand" translate="no">UW Health Hub</Link>
           <div className="header-right"><span className="pill"><Check size={14} style={{ verticalAlign: '-2px', marginRight: 6 }} aria-hidden="true" />No login<span className="hide-sm"> · Free for UW students</span></span></div>
         </div>
       </header>

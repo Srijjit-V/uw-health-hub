@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ExternalLink, LifeBuoy, TriangleAlert } from 'lucide-react'
 import { RESOURCES, CATEGORIES, type Category } from '../data/resources'
 import { ResIcon } from '../components/Icons'
@@ -7,7 +7,10 @@ import { usePageTitle } from '../lib/usePageTitle'
 
 export default function Resources() {
   usePageTitle('UW resources')
-  const [cat, setCat] = useState<Category | 'All'>('All')
+  const [sp, setSp] = useSearchParams()
+  const raw = sp.get('cat')
+  const cat: Category | 'All' = (CATEGORIES as string[]).includes(raw ?? '') ? (raw as Category) : 'All'
+  const setCat = (c: Category | 'All') => setSp(c === 'All' ? {} : { cat: c }, { replace: true })
   const t1 = useTarget(1), t2 = useTarget(2)
   const list = RESOURCES.filter((r) => cat === 'All' || r.cat === cat)
   return (

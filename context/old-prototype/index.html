@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecordReady · Usage Scenarios 1 &amp; 2 · Hi-fi prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;display=swap" rel="stylesheet">
+<!--
+  RecordReady · hi-fi prototype for INFO 200 Usage Scenarios 1 & 2.
+  One self-contained file: open it in any browser. No build step, no server.
+
+  Screens (change the part after # in the address bar):
+    Scenario 1 (Participant A, transfer):  #s1-home  #s1-checklist  #s1-guide  #s1-resources
+    Scenario 2 (Participant B, international): #s2-home  #s2-checklist  #s2-glossary  #s2-resources
+    (#s1-glossary and #s2-guide also work; they just have no scenario tags.)
+  Add ?clean to the address (before the #) to hide the dark prototype bar.
+  Add ?clean&notags to also hide the orange scenario tags.
+-->
+<style>
+:root{
+  --ground:#F4F6F5; --card:#FFFFFF; --ink:#13201F; --body:#33413F; --muted:#4A5A58;
+  --pine:#0E5A52; --pine-dark:#0A413B; --tint:#E3EFEC; --line:#D8E0DE; --soft:#EEF1F0;
+  --apricot:#F2B04C; --apricot-tint:#FCEBD0; --banner:#0B3D38; --banner-text:#CFE3DF;
+  --tag:#C2410C;
+  --display:'Bricolage Grotesque', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --text:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--text)}
+a{color:var(--pine)} a:hover{color:var(--pine-dark)}
+button{font:inherit}
+*:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
+[data-hint="true"]{outline:3px solid var(--tag);outline-offset:6px}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:24px}
+.display{font-family:var(--display);font-weight:800;letter-spacing:-0.02em;margin:0}
+
+/* prototype bar (not part of the site) */
+.protobar{background:#1D1F21;color:#E8EAEB;font:14px/1.3 system-ui,sans-serif;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.protobar b{color:#FFFFFF}
+.protobar a{color:#E8EAEB;text-decoration:none;padding:4px 8px;border-radius:6px}
+.protobar a[aria-current="page"]{background:#C2410C;color:#FFFFFF}
+.protobar label{margin-left:auto;display:flex;gap:6px;align-items:center;cursor:pointer}
+.protobar[hidden]{display:none}
+.callout svg,.ready svg,.contact svg,.help svg{flex:none}
+.protobar .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+
+/* site chrome */
+.page{position:relative;min-height:100vh;display:flex;flex-direction:column}
+.site-header{background:var(--card);border-bottom:1px solid var(--line)}
+.site-header .wrap{padding-block:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand span{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-0.01em}
+.pill{margin-left:auto;font-size:14px;font-weight:700;color:var(--pine);background:var(--tint);padding:8px 14px;border-radius:999px}
+main{flex:1}
+.site-footer{background:var(--banner);color:#FFFFFF}
+.site-footer .wrap{padding-block:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:16px}
+.site-footer .note{color:var(--banner-text)}
+.site-footer .proto{margin-left:auto;color:var(--banner-text);font-size:14px}
+
+/* menu drawer */
+.scrim{position:fixed;inset:0;z-index:20;display:flex;background:rgba(19,32,31,.4)}
+.drawer{width:340px;max-width:86%;background:var(--card);padding:18px;display:flex;flex-direction:column;gap:4px;box-shadow:8px 0 32px rgba(19,32,31,.18)}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px 12px}
+.drawer-top span{font-family:var(--display);font-weight:800;font-size:20px}
+.navlink{min-height:48px;display:flex;align-items:center;padding:0 14px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}
+.navlink:hover,.navlink[aria-current="page"]{background:var(--tint);color:var(--ink)}
+
+/* scenario tag */
+.has-badge{position:relative}
+.badge{position:absolute;top:-18px;right:20px;display:flex;align-items:center;gap:8px;background:var(--tag);color:#FFFFFF;border-radius:999px;padding:5px 14px 5px 5px;font-size:14px;font-weight:700;white-space:nowrap;z-index:2}
+.badge i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#FFFFFF;color:var(--tag);display:flex;align-items:center;justify-content:center}
+
+/* shared bits */
+.back{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:32px;font-weight:700;text-decoration:none}
+.eyebrow{margin:0;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pine)}
+.lede{margin:0;font-size:18px;line-height:1.5;color:var(--muted);max-width:720px}
+.lift{transition:transform .15s ease,box-shadow .15s ease}
+.lift:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(19,32,31,.10)}
+.tile{width:52px;height:52px;border-radius:14px;background:var(--tint);color:var(--pine);display:flex;align-items:center;justify-content:center;flex:none}
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:0 3px 0 var(--ink)}
+.searchbox input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:18px;color:var(--ink);padding:10px 4px}
+.searchbox input:focus{outline:none}
+.searchbox:focus-within{box-shadow:0 3px 0 var(--ink),0 0 0 4px var(--apricot)}
+.btn{min-height:52px;display:inline-flex;align-items:center;gap:8px;padding:0 24px;border-radius:14px;border:0;background:var(--pine);color:#FFFFFF;font-size:17px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--pine-dark);color:#FFFFFF}
+.btn-outline{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.btn-outline:hover{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field-label{display:block;font-size:15px;font-weight:700;margin-bottom:8px}
+
+/* home */
+.hero{padding:56px 24px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.hero h1{font-size:clamp(38px,5.2vw,60px);line-height:1.05;max-width:840px;text-wrap:balance}
+.hero .lede{font-size:19px;max-width:640px}
+.hero .search{position:relative;width:100%;max-width:720px;margin-top:12px;text-align:left}
+.hero .search .badge{top:-16px;right:0}
+.home-cards{padding-top:28px;padding-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
+.home-card{display:flex;flex-direction:column;gap:12px;padding:28px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.home-card:hover{color:var(--ink)}
+.home-card .t{font-family:var(--display);font-weight:700;font-size:24px}
+.home-card .d{font-size:17px;line-height:1.5;color:var(--muted)}
+.home-card .go{margin-top:auto;display:flex;align-items:center;gap:6px;font-weight:700;color:var(--pine)}
+.res-cta{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:26px 30px;border-radius:20px;background:var(--apricot);color:var(--ink);text-decoration:none}
+.res-cta:hover{color:var(--ink)}
+.res-cta .t{font-family:var(--display);font-weight:800;font-size:26px}
+.res-cta .d{font-size:17px;line-height:1.45}
+.round{width:52px;height:52px;border-radius:50%;background:var(--ink);color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none}
+
+/* inner pages */
+.inner{padding-top:36px;padding-bottom:56px;display:flex;flex-direction:column;gap:24px}
+.inner h1{font-size:44px;line-height:1.08}
+
+/* checklist */
+.check-layout{padding-top:36px;padding-bottom:56px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.check-side{flex:1 1 320px;display:flex;flex-direction:column;gap:22px}
+.check-side h1{font-size:40px;line-height:1.08}
+.check-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0;margin-bottom:10px;font-size:15px;font-weight:700}
+.seg-wrap{position:relative;display:flex;gap:6px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.seg-wrap .badge{top:-40px;right:0}
+.seg{flex:1;min-height:48px;border:0;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;background:transparent;color:var(--ink)}
+.seg[aria-pressed="true"]{background:var(--pine);color:#FFFFFF}
+.callout{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--apricot-tint)}
+.callout p{margin:0;font-size:16px;line-height:1.45}
+.mini-link{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.mini-link .q{font-size:16px;color:var(--muted)}
+.mini-link .a{display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px;color:var(--pine)}
+.small-muted{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
+.items{margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.item{list-style:none;display:flex;gap:16px;align-items:flex-start;padding:20px 22px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.item input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--pine);cursor:pointer}
+.item .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.item .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.item label{font-size:19px;font-weight:700;cursor:pointer}
+.item.done label{text-decoration:line-through;color:var(--muted)}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--tint);color:var(--pine)}
+.tag.soft{background:var(--soft);color:var(--muted)}
+.tag.free{background:var(--apricot-tint);color:var(--ink)}
+.item .detail{margin:0;font-size:17px;line-height:1.5;color:var(--body)}
+.contact{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--ground)}
+.contact p{margin:0;font-size:16px;line-height:1.45}
+.ext{align-self:flex-start;display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px}
+
+/* guide */
+.progress{margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.progress li{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--muted)}
+.progress li span{height:8px;border-radius:999px;background:var(--line)}
+.progress li.done span,.progress li.now span{background:var(--pine)}
+.progress li.now{color:var(--ink);font-weight:700}
+.stepcard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:28px}
+.step-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:36px;align-items:start}
+.step-text{display:flex;flex-direction:column;gap:14px}
+.step-text .k{margin:0;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pine)}
+.step-text h2{margin:0;font-family:var(--display);font-weight:700;font-size:30px;line-height:1.15}
+.step-text p.b{margin:0;font-size:18px;line-height:1.55;color:var(--body)}
+.ready{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:14px;background:var(--tint)}
+.ready p{margin:0;font-size:16px;line-height:1.5}
+.visual{border-radius:18px;background:var(--ground);padding:24px;display:flex;flex-direction:column;gap:12px}
+.visual .k{margin:0;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.4}
+.vrow .arrow{color:var(--pine)}
+.quote{background:var(--card);border-radius:18px 18px 18px 4px;padding:20px 22px;font-size:19px;line-height:1.5;box-shadow:0 2px 0 var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips span{font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.vlist{margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:17px}
+.vlist li{list-style:none;display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px}
+.vlist li.strong{background:var(--pine);color:#FFFFFF;font-weight:700}
+.num{width:28px;height:28px;border-radius:50%;background:var(--pine);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.num.gold{background:var(--apricot);color:var(--ink)}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px}
+.navrow .has-badge .badge{top:-46px;right:0}
+.help{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 22px;border-radius:16px;background:var(--apricot-tint)}
+.help strong{font-size:18px}
+.help a{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;color:var(--ink)}
+
+/* resources */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;margin-top:4px}
+.res{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.res .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.res h2{margin:0;font-family:var(--display);font-weight:700;font-size:23px;line-height:1.2}
+.res .org{margin:0;font-size:15px;color:var(--muted)}
+.res .sum{margin:0;font-size:17px;line-height:1.5;color:var(--body)}
+.visit{margin-top:auto;align-self:flex-start;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;border-radius:12px;border:2px solid var(--pine);font-weight:700;text-decoration:none}
+.visit:hover{background:var(--pine);color:#FFFFFF}
+.emergency{margin:0;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+
+/* glossary */
+.az{display:flex;flex-wrap:wrap;gap:4px}
+.az button{width:38px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;padding:0}
+.az button[aria-pressed="true"]{background:var(--pine);color:#FFFFFF;border-color:var(--pine)}
+.az button:disabled{color:#8A9896;background:transparent;cursor:default}
+.count{margin:0;font-size:16px;font-weight:700;color:var(--muted)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px}
+.term{display:flex;flex-direction:column;gap:12px;padding:24px 26px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.term .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.term h2{margin:0;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-0.01em}
+.term .say{margin:0;font-size:16px;color:var(--muted)}
+.term .say strong{color:var(--ink)}
+.term .def{margin:0;font-size:18px;line-height:1.55}
+.term .rel{margin-top:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--ground);color:var(--pine);font-size:15px;font-weight:700;cursor:pointer}
+.chip:hover{background:var(--tint)}
+.empty{margin:0;padding:24px;border-radius:16px;background:var(--card);border:1px dashed #B5C2BF;font-size:17px;line-height:1.5}
+.aside-link{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px 26px;border-radius:20px;background:var(--apricot-tint);color:var(--ink);text-decoration:none}
+.aside-link:hover{color:var(--ink)}
+.aside-link .t{font-family:var(--display);font-weight:700;font-size:22px}
+.aside-link .d{font-size:17px;line-height:1.45}
+.aside-link .tile{background:#FFFFFF}
+
+@media (max-width:640px){
+  .hero{padding-top:36px}
+  .pill{display:none}
+  .stepcard{padding:20px}
+  .progress li{font-size:12px}
+}
+</style>
+</head>
+<body>
+<nav class="protobar" id="protobar" aria-label="Prototype controls"></nav>
+<div id="app"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- icons (inline stroke SVG) ---------- */
+  var S = function (d, size, sw, color) {
+    return '<svg aria-hidden="true" width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  };
+  var I = {
+    menu: S('<path d="M4 7h16M4 12h16M4 17h16"/>', 22),
+    close: S('<path d="M6 6l12 12M18 6L6 18"/>', 20),
+    search: S('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 22, 2, '#4A5A58'),
+    right: S('<path d="M5 12h14M13 6l6 6-6 6"/>', 18, 2.2),
+    left: S('<path d="M19 12H5M11 6l-6 6 6 6"/>', 18, 2.2),
+    ext: S('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', 16, 2.2),
+    lock: S('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 22, 2, '#F2B04C'),
+    guide: S('<path d="M12 3v18"/><path d="M6 5h10l3 3-3 3H6z"/><path d="M18 13H8l-3 3 3 3h10z"/>', 26),
+    book: S('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6M9 11h4"/>', 26),
+    clip: S('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/>', 26),
+    clipSm: S('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/>', 22, 2, '#0E5A52'),
+    heart: S('<path d="M12 20s-7-4.4-9-8.8A4.8 4.8 0 0 1 12 7.6a4.8 4.8 0 0 1 9 3.6C19 15.6 12 20 12 20z"/>', 28),
+    info: S('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 22, 2, '#13201F'),
+    help: S('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/>', 24, 2, '#13201F'),
+    person: S('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', 20, 2, '#0E5A52'),
+    phone: S('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>', 26),
+    globe: S('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', 26),
+    file: S('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', 26),
+    fileSm: S('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', 22, 2, '#0E5A52'),
+    shield: S('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 26),
+    shieldGold: S('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 22, 2, '#F2B04C'),
+    clinic: S('<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2 21h20M12 7v6M9 10h6"/>', 26),
+    idcard: S('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14 10h4M14 14h3"/>', 26),
+    check: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 20, 2.4, '#0E5A52'),
+    warn: S('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', 20, 2.2, '#C2410C')
+  };
+  var LOGO = '<svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#0E5A52"/><path d="M11 18.5l4.5 4.5L25 13.5" fill="none" stroke="#F2B04C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- verified links ---------- */
+  var URL = {
+    nurse: 'https://wellbeing.uw.edu/husky-health/services/nurse-advice/',
+    interp: 'https://www.uwmedicine.org/patient-resources/interpreter-services',
+    records: 'https://www.uwmedicine.org/patient-resources/access-medical-records-images',
+    ivp: 'https://wellbeing.uw.edu/husky-health/immunity/general-requirements',
+    husky: 'https://wellbeing.uw.edu/husky-health/about-husky-health',
+    myir: 'https://doh.wa.gov/immsrecords'
+  };
+
+  /* ---------- content ---------- */
+  var FORM = { id: 'form', title: 'UW General Immunity Form', tag: 'Required', soft: false,
+    detail: 'Fill it in and send it with your vaccine records so UW can check them.',
+    contact: 'UW Immunity Verification Program (IVP). They usually process records in 1–2 business days.',
+    href: URL.ivp, link: 'UW immunization requirements' };
+  var LISTS = {
+    transfer: [
+      { id: 'mmr', title: 'MMR vaccine (measles, mumps, rubella)', tag: 'Required', soft: false,
+        detail: '2 doses, given after your 1st birthday and at least 28 days apart. A positive blood test (titer) also counts.',
+        contact: 'Your previous doctor or clinic. Got your shots in Washington? Print your official record from MyIR Mobile.',
+        href: URL.myir, link: 'How to use MyIR Mobile' },
+      { id: 'men', title: 'Meningococcal ACWY (meningitis)', tag: 'If you are 21 or younger', soft: false,
+        detail: '1 dose on or after your 16th birthday. The MenB shot does not count.',
+        contact: 'The doctor or pediatrician who gave your high school shots.' },
+      FORM,
+      { id: 'past', title: 'Past test results and visit notes', tag: 'Optional', soft: true,
+        detail: 'Useful if you will see a new doctor at UW. UW does not require these.',
+        contact: 'Each office you visited before, like urgent care or your old campus clinic.' }
+    ],
+    international: [
+      { id: 'mmr', title: 'MMR vaccine (measles, mumps, rubella)', tag: 'Required', soft: false,
+        detail: '2 doses, given after your 1st birthday and at least 28 days apart. Write each date as month/day/year.',
+        contact: 'The clinic or hospital in your home country that gave you the shots.' },
+      { id: 'men', title: 'Meningococcal ACWY (meningitis)', tag: 'If you are 21 or younger', soft: false,
+        detail: '1 dose on or after your 16th birthday. The MenB shot does not count.',
+        contact: 'Your home clinic, or Husky Health Center if you need the shot in Seattle.' },
+      { id: 'titer', title: 'No record? Ask about a titer', tag: 'Option', soft: true,
+        detail: 'A positive measles and mumps titer (a blood test) shows you are protected, so you may not need the shots again.',
+        contact: 'Husky Health Center on the Seattle campus.', href: URL.husky, link: 'About Husky Health' },
+      { id: 'translate', title: 'English translation of your records', tag: 'If not in English', soft: false,
+        detail: 'UW has to be able to read every vaccine name and date on your record.',
+        contact: 'A certified translator. UW Medicine Interpreter Services can also translate documents.',
+        href: URL.interp, link: 'UW Medicine Interpreter Services' },
+      FORM
+    ]
+  };
+
+  var STEPS = [
+    { label: 'Find', title: 'Find out who has your record',
+      body: 'Your records stay with the place that created them. List every place you got care: UW clinics, your doctor back home, urgent care, and your last college.' },
+    { label: 'Ask', title: 'Ask that office for a copy',
+      body: 'Call the office or use its patient portal, and ask for your immunization record. Many offices ask you to sign a release form first. That is normal.',
+      ready: 'your full name (and any past names), your date of birth, and about when you were seen.' },
+    { label: 'Check', title: 'Check that the record is complete',
+      body: 'Before you send it, make sure UW will be able to read and verify it. If something is missing or hard to read, ask the office for a clearer copy.' },
+    { label: 'Send', title: 'Send it to UW',
+      body: 'Fill in UW’s General Immunity Form and submit it with your records to the Immunity Verification Program (IVP). Shots from Husky Health or UW Medicine clinics are not sent to IVP automatically, so include those too.' },
+    { label: 'Confirm', title: 'Watch for confirmation',
+      body: 'IVP usually processes records in 1–2 business days, and longer at busy times. Have a registration hold? It can’t be cleared in person, so contact IVP directly.' }
+  ];
+
+  var TERMS = [
+    { term: 'Antibody', say: 'AN-tih-bod-ee', seen: 'Lab results', related: ['Titer', 'Immunity'],
+      def: 'A protein your body makes to fight a specific germ. Antibody tests, like a titer, can show whether you are protected from a disease.' },
+    { term: 'Flag (H or L)', say: 'flag', seen: 'Lab results', related: ['Reference range', 'TSH'],
+      def: 'A letter next to a lab result. H means higher than the lab’s usual range and L means lower. A flag alone doesn’t mean something is wrong; your provider looks at the whole picture.' },
+    { term: 'Immunity', say: 'ih-MYOO-nih-tee', seen: 'Vaccine records', related: ['Antibody', 'Titer'],
+      def: 'Your body’s protection against a disease. You can get it from a vaccine or from having the illness before.' },
+    { term: 'Immunization', say: 'im-yuh-nih-ZAY-shun', seen: 'Vaccine records', related: ['MMR', 'MenACWY'],
+      def: 'Another word for getting a vaccine. Your immunization record lists each vaccine you got and the date.' },
+    { term: 'MenACWY', say: 'men A-C-W-Y', seen: 'Vaccine records', related: ['Immunization'],
+      def: 'A vaccine that protects against four types of bacteria that cause meningitis, a serious infection around the brain and spinal cord.' },
+    { term: 'MMR', say: 'M-M-R', seen: 'Vaccine records', related: ['Titer', 'Immunization'],
+      def: 'One vaccine that protects against measles, mumps and rubella. Most people get 2 doses as children.' },
+    { term: 'Non-reactive', say: 'non-ree-AK-tiv', seen: 'Lab results', related: ['Reactive', 'Titer'],
+      def: 'The test did not find what it was looking for. On a titer test, this can mean you aren’t protected yet and may need the vaccine.' },
+    { term: 'Reactive', say: 'ree-AK-tiv', seen: 'Lab results', related: ['Non-reactive', 'Antibody'],
+      def: 'The test found what it was looking for. On a titer test, reactive is usually good news: you have antibodies, so you are protected. On other tests, ask your provider what it means for you.' },
+    { term: 'Reference range', say: 'REF-er-ence range', seen: 'Lab results', related: ['Flag (H or L)'],
+      def: 'The range of results most healthy people get at that lab. A result a little outside it is common and isn’t always a problem.' },
+    { term: 'Titer', say: 'TY-ter', seen: 'Lab results', related: ['Reactive', 'Antibody', 'MMR'],
+      def: 'A blood test that measures antibodies to check if you are already protected from a disease like measles. A positive titer can count as proof of immunity instead of a vaccine record.' },
+    { term: 'TSH', say: 'T-S-H', seen: 'Lab results', related: ['Flag (H or L)', 'Reference range'],
+      def: 'Thyroid-stimulating hormone. This blood test shows how well your thyroid, a small gland in your neck, is working.' }
+  ];
+
+  /* ---------- state + routing ---------- */
+  var params = new URLSearchParams(location.search);
+  var CLEAN = params.has('clean');
+  var state = { hints: !params.has('notags'), sc: 's1', screen: 'home', menu: false,
+                homeQuery: '', type: 'transfer', done: {}, step: 2, gq: 'titer', letter: '' };
+  var SCREENS = ['home', 'checklist', 'guide', 'glossary', 'resources'];
+
+  function route() {
+    var m = /^#(s[12])-(\w+)$/.exec(location.hash) || [];
+    var sc = m[1] || 's1', screen = SCREENS.indexOf(m[2]) >= 0 ? m[2] : 'home';
+    state.sc = sc; state.screen = screen; state.menu = false;
+    // each screen opens in the state its scenario shows
+    state.homeQuery = sc === 's2' ? 'titer' : '';
+    state.type = sc === 's2' ? 'international' : 'transfer';
+    state.step = 2; state.gq = 'titer'; state.letter = '';
+    render(); window.scrollTo(0, 0);
+  }
+  function href(screen) { return '#' + state.sc + '-' + screen; }
+  // tags: which numbered step is shown where, per scenario
+  function tag(n, text) { return state.hints ? '<span class="badge" aria-hidden="true"><i>' + n + '</i>' + text + '</span>' : ''; }
+  function hintAttr(on) { return ' data-hint="' + (state.hints && on) + '"'; }
+  var S1 = function () { return state.sc === 's1'; };
+  var S2 = function () { return state.sc === 's2'; };
+
+  /* ---------- shared chrome ---------- */
+  function header() {
+    return '<header class="site-header"><div class="wrap">' +
+      '<button type="button" class="icon-btn" data-act="menu" aria-label="Open menu" aria-expanded="' + state.menu + '">' + I.menu + '</button>' +
+      '<a class="brand" href="' + href('home') + '">' + LOGO + '<span>RecordReady</span></a>' +
+      '<span class="pill">No login · Free for UW students</span></div></header>';
+  }
+  function footer() {
+    return '<footer class="site-footer"><div class="wrap">' + I.lock +
+      '<strong>We do not store your information.</strong><span class="note">No login, no uploads, nothing saved.</span>' +
+      '<span class="proto">Student prototype · Not an official UW website</span></div></footer>';
+  }
+  function drawer() {
+    if (!state.menu) return '';
+    var links = [['home', 'Home'], ['guide', 'Step-by-step guides'], ['glossary', 'Glossary A–Z'], ['checklist', 'Document checklist'], ['resources', 'UW resources']];
+    return '<div class="scrim" data-act="scrim"><nav class="drawer" aria-label="Site sections">' +
+      '<div class="drawer-top"><span>Menu</span><button type="button" class="icon-btn" data-act="menu" aria-label="Close menu">' + I.close + '</button></div>' +
+      links.map(function (l) {
+        return '<a class="navlink" href="' + href(l[0]) + '"' + (state.screen === l[0] ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
+      }).join('') + '</nav></div>';
+  }
+  function back() { return '<a class="back" href="' + href('home') + '">' + I.left + 'Home</a>'; }
+
+  /* ---------- screens ---------- */
+  function home() {
+    return '<section class="hero wrap">' +
+      '<p class="eyebrow">For UW students</p>' +
+      '<h1 class="display">Your medical records, explained in plain English.</h1>' +
+      '<p class="lede">Step-by-step guides, a medical word glossary, and UW’s health resources in one place. No login, no downloads.</p>' +
+      '<div class="search">' + (S2() ? tag(3, 'Looks up “titer”') : '') +
+      '<label class="field-label" for="home-search">Look up a medical word</label>' +
+      '<div class="searchbox"' + hintAttr(S2()) + '>' + I.search +
+      '<input id="home-search" type="search" data-input="home" value="' + esc(state.homeQuery) + '" placeholder="Try “titer” or “reference range”">' +
+      '<a class="btn" style="min-height:48px;padding:0 22px;border-radius:12px" href="' + href('glossary') + '" data-act="search">Search</a></div></div>' +
+      '</section>' +
+      '<section class="wrap home-cards" aria-label="Sections">' +
+      card('guide', I.guide, 'Step-by-step guides', 'Request your records and find things in MyChart, one short step at a time.', 'Start a guide', S1(), 3, 'Opens the guide') +
+      card('glossary', I.book, 'Plain-English glossary', 'Look up words like titer, reactive or TSH, from A to Z, with how to say them.', 'Browse A–Z', false) +
+      card('checklist', I.clip, 'Document checklist', 'Transfer or international? See which records UW needs and who to ask for them.', 'Build my checklist', true, 1, 'Opens the checklist') +
+      '</section>' +
+      '<section class="wrap" style="padding-top:8px;padding-bottom:56px">' +
+      '<a class="res-cta lift" href="' + href('resources') + '"><span class="tile" style="width:56px;height:56px;border-radius:16px;background:#FFFFFF">' + I.heart + '</span>' +
+      '<span style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:240px"><span class="t">Find UW health resources</span>' +
+      '<span class="d">Free nurse advice, free medical interpreters, the Medical Records office and more.</span></span>' +
+      '<span class="round">' + I.right + '</span></a></section>';
+  }
+  function card(screen, icon, title, desc, go, hinted, n, text) {
+    return '<a class="home-card lift has-badge" href="' + href(screen) + '"' + hintAttr(hinted) + '>' +
+      (hinted ? tag(n, text) : '') +
+      '<span class="tile">' + icon + '</span><span class="t">' + title + '</span><span class="d">' + desc + '</span>' +
+      '<span class="go">' + go + ' ' + I.right + '</span></a>';
+  }
+
+  function checklist() {
+    var list = LISTS[state.type];
+    var doneCount = list.filter(function (it) { return state.done[state.type + it.id]; }).length;
+    var isT = state.type === 'transfer';
+    return '<div class="wrap check-layout">' +
+      '<div class="check-side">' + back() +
+      '<div style="display:flex;flex-direction:column;gap:10px"><h1 class="display">Medical document checklist</h1>' +
+      '<p class="lede" style="font-size:17px">Pick the option that fits you. We’ll show which records UW asks for and who can give them to you.</p></div>' +
+      '<fieldset><legend>I am a…</legend><div class="seg-wrap">' +
+      (S1() ? tag(2, 'Picks Transfer student') : tag(2, 'Picks International student')) +
+      '<button type="button" class="seg" data-act="type" data-val="transfer" aria-pressed="' + isT + '"' + hintAttr(S1()) + '>Transfer student</button>' +
+      '<button type="button" class="seg" data-act="type" data-val="international" aria-pressed="' + !isT + '"' + hintAttr(S2()) + '>International student</button>' +
+      '</div></fieldset>' +
+      '<div class="callout">' + I.info + '<p><strong>Why it matters:</strong> if UW doesn’t have your vaccine records by the deadline, you can get a hold on your registration.</p></div>' +
+      '<a class="mini-link lift" href="' + href('guide') + '"><span class="q">Need to ask an old provider for records?</span><span class="a">Open the step-by-step guide ' + I.right + '</span></a>' +
+      '<p class="small-muted">Your checkmarks aren’t saved. They clear when you close this page.</p></div>' +
+      '<div class="check-main"><p class="count" aria-live="polite">' + doneCount + ' of ' + list.length + ' checked · ' + (isT ? 'Transfer student' : 'International student') + '</p>' +
+      '<ul class="items">' + list.map(function (it) {
+        var key = state.type + it.id, done = !!state.done[key];
+        return '<li class="item' + (done ? ' done' : '') + '"><input type="checkbox" id="c-' + key + '" data-check="' + key + '"' + (done ? ' checked' : '') + '>' +
+          '<div class="body"><div class="head"><label for="c-' + key + '">' + it.title + '</label><span class="tag' + (it.soft ? ' soft' : '') + '">' + it.tag + '</span></div>' +
+          '<p class="detail">' + it.detail + '</p>' +
+          '<div class="contact">' + I.person + '<p><strong>Who to contact:</strong> ' + it.contact + '</p></div>' +
+          (it.href ? '<a class="ext" href="' + it.href + '" target="_blank" rel="noopener">' + it.link + I.ext + '</a>' : '') +
+          '</div></li>';
+      }).join('') + '</ul></div></div>';
+  }
+
+  function visual(step) {
+    if (step === 1) {
+      var rows = [['A UW Medicine or Husky Health visit', 'UW MyChart'], ['Your doctor back home', 'That office’s records desk'],
+                  ['Vaccines given in Washington', 'MyIR Mobile (state record)'], ['Shots from another country', 'The clinic that gave them']];
+      return '<p class="k">Where to ask</p>' + rows.map(function (r) {
+        return '<div class="vrow"><span>' + r[0] + '</span><span class="arrow" aria-hidden="true">→</span><strong>' + r[1] + '</strong></div>';
+      }).join('');
+    }
+    if (step === 2) {
+      return '<p class="k">What to say</p><div class="quote">“Hi, I’m a former patient. I’d like a copy of my immunization record. Can you send it to me by email or through your patient portal?”</div>' +
+        '<div class="chips"><span>By phone</span><span>Patient portal message</span><span>Records request form</span></div>';
+    }
+    if (step === 3) {
+      return '<p class="k">Your record should show</p><ul class="vlist">' +
+        ['Your full name and date of birth', 'The name of each vaccine', 'Every dose date, as month/day/year', 'The clinic’s name or a provider’s signature', 'English, or an English translation']
+          .map(function (x) { return '<li>' + I.check + x + '</li>'; }).join('') + '</ul>';
+    }
+    if (step === 4) {
+      return '<p class="k">What to send</p><ul class="vlist"><li>' + I.fileSm + 'UW General Immunity Form</li><li>' + I.fileSm + 'Your vaccine records</li></ul>' +
+        '<span aria-hidden="true" style="align-self:center;color:#0E5A52;font-size:22px;line-height:1">↓</span>' +
+        '<ul class="vlist"><li class="strong">' + I.shieldGold + 'UW Immunity Verification Program</li></ul>';
+    }
+    return '<p class="k">What happens next</p><ol class="vlist">' +
+      '<li><span class="num">1</span>You send your form and records</li>' +
+      '<li><span class="num">2</span>IVP checks them: usually 1–2 business days</li>' +
+      '<li><span class="num gold">3</span>Requirement met, no registration hold</li></ol>';
+  }
+  function guide() {
+    var step = state.step, cur = STEPS[step - 1];
+    return '<div class="wrap inner">' + back() +
+      '<div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow">Step-by-step guide</p><h1 class="display">How to request your medical records</h1></div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-size:17px;font-weight:700" aria-live="polite">Step ' + step + ' of 5</p>' +
+      '<ol class="progress" aria-label="Progress">' + STEPS.map(function (s, i) {
+        var c = i + 1 < step ? 'done' : (i + 1 === step ? 'now' : '');
+        return '<li class="' + c + '"><span></span>' + s.label + '</li>';
+      }).join('') + '</ol></div>' +
+      '<section class="stepcard"><div class="step-grid">' +
+      '<div class="step-text"><p class="k">Step ' + step + '</p><h2>' + cur.title + '</h2><p class="b">' + cur.body + '</p>' +
+      (cur.ready ? '<div class="ready">' + I.clipSm + '<p><strong>Have ready:</strong> ' + cur.ready + '</p></div>' : '') + '</div>' +
+      '<div class="visual">' + visual(step) + '</div></div>' +
+      '<div class="navrow"><button type="button" class="btn btn-outline" data-act="back"' + (step === 1 ? ' disabled' : '') + '>' + I.left + 'Back</button>' +
+      (step === 5 ? '<a class="btn" href="' + href('home') + '">Done, back to Home</a>'
+        : '<div class="has-badge">' + (S1() ? tag(4, 'Clicks Next') : '') + '<button type="button" class="btn" data-act="next"' + hintAttr(S1()) + '>Next' + I.right + '</button></div>') +
+      '</div></section>' +
+      '<div class="help">' + I.help + '<strong>Don’t know how to continue?</strong><a href="' + URL.records + '" target="_blank" rel="noopener">Go to UW Medicine’s Medical Records page' + I.ext + '</a></div></div>';
+  }
+
+  function resources() {
+    var R = [
+      ['nurse', I.phone, true, 'Nurse advice line', 'Husky Health &amp; Well-Being', 'Not sure if you need care, or if a result can wait? Talk to a nurse for free. For current UW Seattle students.', URL.nurse, S1(), 'Finds free nurse advice'],
+      ['interp', I.globe, true, 'Medical interpreters', 'UW Medicine Interpreter Services', 'Interpreters for 80+ languages, in person, by phone or by video. They can also translate documents.', URL.interp, S2(), 'Finds free interpreters'],
+      ['records', I.file, false, 'Medical Records office', 'UW Medicine', 'Request copies of your UW Medicine records and images, including things MyChart doesn’t show.', URL.records, false],
+      ['ivp', I.shield, false, 'Immunity Verification Program', 'University of Washington (IVP)', 'Checks your vaccine records against UW’s requirement. Contact them about an immunization registration hold.', URL.ivp, false],
+      ['husky', I.clinic, false, 'Husky Health Center', 'Husky Health &amp; Well-Being', 'On-campus care for students, including vaccines and lab tests.', URL.husky, false],
+      ['myir', I.idcard, true, 'MyIR Mobile', 'Washington State Department of Health', 'View and print your official Washington vaccine record online. Handy for transfer students from in-state.', URL.myir, false]
+    ];
+    return '<div class="wrap inner">' + back() +
+      '<div style="display:flex;flex-direction:column;gap:8px"><h1 class="display">UW health resources</h1>' +
+      '<p class="lede" style="max-width:680px">Help that many students don’t know exists. Each card says what it’s for, so you can pick the right one without clicking through every site.</p></div>' +
+      '<div class="res-grid">' + R.map(function (r) {
+        return '<article class="res has-badge"' + hintAttr(r[7]) + '>' + (r[7] ? tag(5, r[8]) : '') +
+          '<div class="top"><span class="tile">' + r[1] + '</span>' + (r[2] ? '<span class="tag free">Free</span>' : '') + '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:4px"><h2>' + r[3] + '</h2><p class="org">' + r[4] + '</p></div>' +
+          '<p class="sum">' + r[5] + '</p>' +
+          '<a class="visit" href="' + r[6] + '" target="_blank" rel="noopener" aria-label="Visit the ' + r[3] + ' site">Visit site' + I.ext + '</a></article>';
+      }).join('') + '</div>' +
+      '<p class="emergency">' + I.warn + 'In an emergency, call 911.</p></div>';
+  }
+
+  function glossaryResults() {
+    var q = state.gq.trim().toLowerCase(), list = TERMS;
+    if (q) {
+      list = TERMS.filter(function (t) { return t.term.toLowerCase().indexOf(q) >= 0 || t.def.toLowerCase().indexOf(q) >= 0; });
+      list = list.filter(function (t) { return t.term.toLowerCase().indexOf(q) === 0; })
+        .concat(list.filter(function (t) { return t.term.toLowerCase().indexOf(q) !== 0; }));
+    } else if (state.letter) {
+      list = TERMS.filter(function (t) { return t.term.charAt(0).toUpperCase() === state.letter; });
+    }
+    var text = 'All ' + TERMS.length + ' words, A to Z';
+    if (q) text = list.length + (list.length === 1 ? ' word matches' : ' words match') + ' “' + esc(state.gq.trim()) + '”';
+    else if (state.letter) text = 'Words starting with ' + state.letter;
+    return '<p class="count" aria-live="polite">' + text + '</p>' +
+      (list.length ? '<div class="terms">' + list.map(function (t, i) {
+        var hinted = S2() && i === 0 && q === 'titer';
+        return '<article class="term has-badge"' + hintAttr(hinted) + '>' + (hinted ? tag(4, 'Reads it in plain English') : '') +
+          '<div class="top"><h2>' + t.term + '</h2><span class="tag soft">' + t.seen + '</span></div>' +
+          '<p class="say"><strong>Say it:</strong> ' + t.say + '</p><p class="def">' + t.def + '</p>' +
+          '<div class="rel">Related:' + t.related.map(function (r) {
+            return '<button type="button" class="chip" data-act="related" data-val="' + esc(r.toLowerCase()) + '">' + r + '</button>';
+          }).join('') + '</div></article>';
+      }).join('') + '</div>'
+        : '<p class="empty">No match yet. Try another spelling, or ask a free medical interpreter to explain the word in your language.</p>');
+  }
+  function glossary() {
+    var has = {};
+    TERMS.forEach(function (t) { has[t.term.charAt(0).toUpperCase()] = true; });
+    var q = state.gq.trim();
+    return '<div class="wrap inner" style="gap:22px">' + back() +
+      '<div style="display:flex;flex-direction:column;gap:8px"><h1 class="display">Plain-English glossary</h1>' +
+      '<p class="lede">Medical words explained simply, with how to say them. These are explanations, not diagnoses: ask your provider what a result means for you.</p></div>' +
+      '<div style="display:flex;flex-direction:column;gap:16px"><div style="max-width:720px"><label class="field-label" for="gloss-search">Search the glossary</label>' +
+      '<div class="searchbox">' + I.search + '<input id="gloss-search" type="search" data-input="gloss" value="' + esc(state.gq) + '" placeholder="Type a word from your results">' +
+      '<button type="button" class="btn" data-act="all" style="min-height:48px;padding:0 18px;border-radius:12px;background:#E3EFEC;color:#0E5A52;font-size:16px">Show all</button></div></div>' +
+      '<nav class="az" aria-label="Browse by letter">' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (ch) {
+        return '<button type="button" data-act="letter" data-val="' + ch + '" aria-pressed="' + (!q && state.letter === ch) + '"' + (has[ch] ? '' : ' disabled') + '>' + ch + '</button>';
+      }).join('') + '</nav></div>' +
+      '<div id="gloss-results" style="display:flex;flex-direction:column;gap:22px">' + glossaryResults() + '</div>' +
+      '<a class="aside-link lift" href="' + href('resources') + '"><span class="tile">' + I.globe + '</span>' +
+      '<span style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:240px"><span class="t">Still not sure what your result means?</span>' +
+      '<span class="d">Free UW Medicine interpreters can explain it in your language. See all UW resources.</span></span>' + I.right + '</a></div>';
+  }
+
+  /* ---------- render ---------- */
+  var VIEWS = { home: home, checklist: checklist, guide: guide, glossary: glossary, resources: resources };
+  var TITLES = { home: 'Home', checklist: 'Document checklist', guide: 'Step-by-step guide', glossary: 'Plain-English glossary', resources: 'UW resources' };
+  function protobar() {
+    var bar = document.getElementById('protobar');
+    if (CLEAN) { bar.hidden = true; return; }
+    var row = function (sc, label, list) {
+      return '<span class="grp"><b>' + label + '</b>' + list.map(function (x, i) {
+        var h = '#' + sc + '-' + x[0], cur = state.sc === sc && state.screen === x[0];
+        return '<a href="' + h + '"' + (cur ? ' aria-current="page"' : '') + '>' + (i + 1) + ' ' + x[1] + '</a>';
+      }).join('') + '</span>';
+    };
+    bar.innerHTML = '<span><b>Prototype</b></span>' +
+      row('s1', 'Scenario 1 (Participant A):', [['home', 'Home'], ['checklist', 'Checklist'], ['guide', 'Guide'], ['resources', 'Resources']]) +
+      row('s2', 'Scenario 2 (Participant B):', [['home', 'Home'], ['checklist', 'Checklist'], ['glossary', 'Glossary'], ['resources', 'Resources']]) +
+      '<label><input type="checkbox" data-act="tags"' + (state.hints ? ' checked' : '') + '> Show scenario tags</label>';
+  }
+  function render() {
+    document.title = 'RecordReady · ' + TITLES[state.screen] + ' (Scenario ' + state.sc.charAt(1) + ')';
+    document.getElementById('app').innerHTML = '<div class="page">' + header() + '<main>' + VIEWS[state.screen]() + '</main>' + footer() + drawer() + '</div>';
+    protobar();
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act'), val = el.getAttribute('data-val');
+    if (act === 'scrim' && e.target !== el) return;
+    if (act === 'menu' || act === 'scrim') { state.menu = !state.menu; render(); return; }
+    if (act === 'tags') { state.hints = el.checked; render(); return; }
+    if (act === 'type') state.type = val;
+    else if (act === 'next') state.step = Math.min(5, state.step + 1);
+    else if (act === 'back') state.step = Math.max(1, state.step - 1);
+    else if (act === 'letter') { state.letter = val; state.gq = ''; }
+    else if (act === 'related') { state.gq = val; state.letter = ''; }
+    else if (act === 'all') { state.gq = ''; state.letter = ''; }
+    else if (act === 'search') { state.gq = state.homeQuery.trim() || 'titer'; return; }
+    else return;
+    render();
+  });
+  document.addEventListener('change', function (e) {
+    var key = e.target.getAttribute('data-check');
+    if (key) { state.done[key] = e.target.checked; render(); }
+  });
+  document.addEventListener('input', function (e) {
+    var which = e.target.getAttribute('data-input');
+    if (which === 'home') state.homeQuery = e.target.value;
+    if (which === 'gloss') {
+      state.gq = e.target.value; state.letter = '';
+      // update results only, so typing keeps focus in the box
+      document.getElementById('gloss-results').innerHTML = glossaryResults();
+      document.querySelectorAll('.az button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state.menu) { state.menu = false; render(); }
+    if (e.key === 'Enter' && e.target.getAttribute('data-input') === 'home') {
+      var q = state.homeQuery.trim() || 'titer';
+      location.hash = '#' + state.sc + '-glossary'; state.gq = q;
+    }
+  });
+  window.addEventListener('hashchange', function () {
+    var keep = state.gq, fromSearch = state.screen === 'home';
+    route();
+    if (fromSearch && state.screen === 'glossary' && keep) { state.gq = keep; render(); }
+  });
+  route();
+})();
+</script>
+</body>
+</html>

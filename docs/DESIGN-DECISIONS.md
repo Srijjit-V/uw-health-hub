@@ -1,0 +1,43 @@
+# Design decisions and the research behind them
+
+Rubric lines: **Solves** = solves the information problem (25). **Decisions** = appropriate, justified design decisions (40). **Look** = visual aesthetics (15). **Proto** = usable prototype that covers all features (20).
+
+Quotes come from our two interviews and the survey in the draft design doc. Sources are only the ones already in our doc.
+
+| # | Decision | Where | Research it comes from | Rubric |
+|---|---|---|---|---|
+| 1 | "We do not store your information." banner on every hub screen, plus a "No login" pill in the header | Every hub screen | Participant A: "If it's another app with another login, I'm out." Participant B: "If I don't know who can see my records. I would worry about that." Draft doc, No-Login Access feature. | Decisions, Solves |
+| 2 | No account, no upload, nothing stored on our side | Whole site | Participant A: "I have like three logins and I only remember one password." This is also why we chose the website over the app (Solution 2 in the draft). | Decisions, Solves |
+| 3 | Checklist ticks save only in this browser, and a note says so ("Saved only in this browser. Nothing is sent to us.") | Checklist | Participant B worries about who can see her records. We say exactly where data goes (nowhere). | Decisions |
+| 4 | Search bar is the first thing on Home, with live suggestions | Home | Draft doc, Screen 1: looking up a confusing word is the most common reason someone would come. Twenter (2026): 68.6% of patients saw results before a clinician did. | Decisions, Solves |
+| 5 | Plain-English glossary with a "Say it" pronunciation line | Glossary | Participant B put "titer" and "reactive" into Google Translate. Survey: "clearer explanations of medical terms." Lapedis et al. (2025): 39% understood a standard report, 93% understood the plain-language version. | Decisions, Solves |
+| 6 | Titer, Reactive and Tdap use the exact wording from our low-fi wireframe | Glossary | Draft doc, Screen 3. Keeps the hi-fi faithful to the approved low-fi. | Decisions |
+| 7 | Definitions explain, they do not diagnose. A note says "Explanations, not diagnoses. Ask your care team about your own results." | Glossary, guides | Participant A: "I want it explained, not diagnosed." He also did not want "a chatbot guessing what I have." | Decisions, Solves |
+| 8 | "Where you'll see it" tag (Lab results, Vaccine records, Visit notes) and related-word chips | Glossary | Participant A got stuck on "H" and Participant B on "titer" and "reactive." Tags help students match a word to the paper in front of them. | Decisions |
+| 9 | A to Z strip with disabled letters that have no words, and a clear "no match" state | Glossary | Draft doc, Screen 3: the strip is for students who do not know the exact word. Disabled letters stop dead-end clicks. | Decisions, Proto |
+| 10 | Step-by-step guides with "Step 2 of 5", a labeled progress bar, and Back and Next | Guides | Survey: "a tutorial for navigating MyChart." Draft doc Feature 1 and Screen 2. | Decisions, Solves, Proto |
+| 11 | A drawn portal screen beside every guide step, labeled as an illustration | Guides | Draft doc, Screen 2: visual next to text helps students like Participant B who have trouble with English terms (and Solution 4 in the draft, the infographic idea). We drew our own because we have no real screenshots and do not want to copy MyChart. | Decisions, Look |
+| 12 | "Don't know how to continue?" link to UW Medicine's Medical Records page | Guides | Draft doc, Screen 2: students should not have to search across other websites. | Decisions, Solves |
+| 13 | "Have ready" box on steps that need information | Guides | Participant A needed to call his old pediatrician's office and it took about a week. Knowing what to say avoids a second call. | Decisions |
+| 14 | "Prove your vaccines to UW" guide | Guides | Both participants got a registration hold (about 1 week, almost 3 weeks). Cawcutt and Wilson (2016) on foreign records being incomplete or hard to read. | Solves |
+| 15 | Checklist split into Transfer and International lists | Checklist | Participant A needed "a checklist when you transfer." Participant B: "I wish someone told me exactly which documents count." Also our TA's feedback asked for a separate international checklist. | Decisions, Solves |
+| 16 | Every item says "What counts" and "Who to contact" | Checklist | Draft doc, Screen 5. Participant A asked for "here's what UW needs, here's how to get it from your old doctor." | Decisions, Solves |
+| 17 | "No record? Ask about a titer" option on the International list | Checklist | Participant B got the shots again because she did not know a blood test was an option. | Solves |
+| 18 | Dates written as month/day/year, and an English translation item | Checklist, guides | Participant B's vaccine book was in Vietnamese with dates written day then month, so UW could not confirm two vaccines. | Solves |
+| 19 | "Why it matters" note about registration holds, and "X of N ready" counter | Checklist | Both participants lost time to holds. The note says what is at stake without scaring anyone. | Decisions |
+| 20 | Link from the checklist to the records guide, both ways | Checklist, guides | Draft doc, main flow: screens 2 and 5 link to each other. | Proto |
+| 21 | Resources as cards with an icon, title, one-line summary and "Visit link", all text shown in full | Resources | Draft doc, Screen 4. Our TA said the card text got cut off, so cards now grow to fit and never cut text. | Decisions, Proto |
+| 22 | "Free" tag on the Nurse Advice Line and Interpreter Services | Resources | Participant A: "I didn't know that it was free. I would've called it that Friday night for sure." Participant B: "If I knew an interpreter was free I would use it." Rudolph (2024) and Pendley et al. (2009) on awareness gaps. | Decisions, Solves |
+| 23 | "Not sure which one to use? Start with the Nurse Advice Line." | Resources | Draft doc, Screen 4. Gives a default so students do not have to compare cards. | Decisions |
+| 24 | Interpreters shown as a way to get help in your language, with a link from the glossary | Resources, glossary | Participant B: medical English on the phone is hard for her. A phone line can feel like a barrier, so we offer in-person and video options too. | Decisions, Solves |
+| 25 | Category filters (Care and advice, Records, Language help, Insurance and cost, Mental health) | Resources | Participant B worries about cost. Filters help students find what fits fast. | Decisions |
+| 26 | "In an emergency, call 911." | Resources | Safety. A site about symptoms and results should always say this. | Decisions |
+| 27 | Husky Purple, Husky Gold and white | Whole site | Edward's style guide: UW's own colors, so students trust and recognize the site (UW brand colors). Purple on white measures 15.43 to 1, well above the 4.5 to 1 minimum (W3C 1.4.3). | Look, Decisions |
+| 28 | Gold used for thin lines only | Whole site | Gold on white is 2.42 to 1, which fails for text. So gold is for rules, dashes and completed bars. | Look, Decisions |
+| 29 | Encode Sans for headings, Open Sans for body | Whole site | Edward's style guide: the fonts UW uses on its websites, and Open Sans is easy to read for students like Participant B. | Look, Decisions |
+| 30 | Short sentences, plain words, about a 6th to 8th grade reading level | All text | Participant B: she wants "something that explains the medical words, not just translates them." Lapedis et al. (2025) on plain language. | Decisions, Solves |
+| 31 | Onboarding in three steps (Welcome, Features, Privacy) with a "Replay intro" link in the menu | Onboarding, menu | Abby's Figma screens. The Privacy step answers both participants' worries about logins and who can see records before they start. | Decisions, Look |
+| 32 | Hamburger menu top left on every screen, opening a drawer with every section | Hub screens | Draft doc, Screen 1: students can jump anywhere without going back. | Decisions, Proto |
+| 33 | 44px minimum targets, visible focus, full keyboard use, Esc closes the menu, works at 390px, honors reduced motion | Whole site | Participant B reads medical English as a second language. Accessibility is part of reaching her, not a bonus. Students use phones. | Decisions, Look |
+| 34 | "Student prototype for INFO 200. Not an official UW website." in the footer, no UW "W" logo | Footer | Honesty. We use UW colors and fonts but are not UW. | Decisions |
+| 35 | Prototype mode with numbered callouts for both usage scenarios (off by default) | `#/?demo=1`, `#/?demo=2` | Lets us screenshot Usage Scenario 1 (Participant A) and 2 (Participant B) from the draft doc. | Proto |

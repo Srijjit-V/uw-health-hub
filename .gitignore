@@ -25,3 +25,6 @@ dist-ssr
 
 .playwright-mcp/
 shots/
+
+# course documents and interview transcripts stay local
+context/

@@ -8,7 +8,7 @@ Screenshots are in `docs/screenshots/`. The onboarding screens were designed by 
 
 **Hosted on:** GitHub Pages and Vercel.
 
-- GitHub Pages: `https://uw-health-hub.vercel.app/`
+- GitHub Pages: `https://srijjit-v.github.io/uw-health-hub/`
 - Vercel: `https://uw-health-hub.vercel.app/`
 - Code: `https://github.com/Srijjit-V/uw-health-hub`
 

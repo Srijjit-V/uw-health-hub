@@ -34,8 +34,8 @@ Needs Node 22 or newer.
 
 ## Live links
 
-- GitHub Pages: _added after deploy_
-- Vercel: _added after deploy_
+- GitHub Pages: https://srijjit-v.github.io/uw-health-hub/
+- Vercel: https://uw-health-hub.vercel.app/
 
 ## Prototype mode
 

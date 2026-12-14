@@ -8,8 +8,8 @@ Screenshots are in `docs/screenshots/`. The onboarding screens were designed by 
 
 **Hosted on:** GitHub Pages and Vercel.
 
-- GitHub Pages: `<paste link after deploy>`
-- Vercel: `<paste link after deploy>`
+- GitHub Pages: `https://uw-health-hub.vercel.app/`
+- Vercel: `https://uw-health-hub.vercel.app/`
 - Code: `https://github.com/Srijjit-V/uw-health-hub`
 
 To see the numbered usage scenario callouts, add `#/?demo=1` (Scenario 1) or `#/?demo=2` (Scenario 2) to the link.

@@ -23,7 +23,7 @@ export function OnboardingLayout({ step, children, back, next }: { step: 1 | 2 |
       <header className="site-header">
         <div className="wrap">
           <span className="brand" translate="no">UW Health Hub</span>
-          <div className="header-right"><strong>University of Washington</strong><span className="sep" aria-hidden="true" /><span className="hide-sm">Student onboarding</span></div>
+          <div className="header-right"><strong className="hide-xs">University of Washington</strong><span className="sep" aria-hidden="true" /><span className="hide-sm">Student onboarding</span></div>
         </div>
       </header>
       <main className="ob-main wrap" id="main" tabIndex={-1}>

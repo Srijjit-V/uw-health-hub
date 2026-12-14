@@ -12,7 +12,7 @@ Srijjit Vijayaraj, Abby Johnson, Gabriela (Gabby) Vongsvarnrungruang, Nesrudin (
 
 - Onboarding screens (Welcome, Features, Privacy): Abby
 - Style guide (fonts and colors): Edward
-- Prototype build: Srijjit, with Claude Code
+- Prototype build: Srijjit
 
 ## What is in it
 
